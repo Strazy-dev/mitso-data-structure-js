@@ -1,4 +1,3 @@
-import { NotImplementedError } from '../lib/errors.js';
 import { Node } from '../extensions/list-tree.js';
 
 export default class BinarySearchTree {
