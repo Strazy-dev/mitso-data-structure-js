@@ -1,6 +1,7 @@
-const { Node } = require('../extensions/list-tree.js');
+import { NotImplementedError } from '../lib/errors.js';
+import { Node } from '../extensions/list-tree.js';
 
-class BinarySearchTree {
+export default class BinarySearchTree {
   constructor() {
     this.rootNode = null;
   }
@@ -10,29 +11,37 @@ class BinarySearchTree {
   }
 
   add(data) {
-    this.rootNode = addWithin(this.rootNode, data);
+    const newNode = new Node(data);
 
-    function addWithin(node, value) {
-      if (!node) {
-        return new Node(value);
+    if (!this.rootNode) {
+      this.rootNode = newNode;
+      return;
+    }
+
+    let current = this.rootNode;
+    while (current) {
+      if (data === current.data) {
+        return;
       }
 
-      if (node.data === value) {
-        return node;
-      }
-
-      if (value < node.data) {
-        node.left = addWithin(node.left, value);
+      if (data < current.data) {
+        if (!current.left) {
+          current.left = newNode;
+          return;
+        }
+        current = current.left;
       } else {
-        node.right = addWithin(node.right, value);
+        if (!current.right) {
+          current.right = newNode;
+          return;
+        }
+        current = current.right;
       }
-
-      return node;
     }
   }
 
   has(data) {
-    return this.find(data) !== null;
+    return Boolean(this.find(data));
   }
 
   find(data) {
@@ -42,7 +51,6 @@ class BinarySearchTree {
       if (data === current.data) {
         return current;
       }
-
       current = data < current.data ? current.left : current.right;
     }
 
@@ -50,45 +58,44 @@ class BinarySearchTree {
   }
 
   remove(data) {
-    this.rootNode = removeNode(this.rootNode, data);
+    this.rootNode = this._removeNode(this.rootNode, data);
+  }
 
-    function removeNode(node, value) {
-      if (!node) {
-        return null;
-      }
+  _removeNode(node, data) {
+    if (!node) {
+      return null;
+    }
 
-      if (value < node.data) {
-        node.left = removeNode(node.left, value);
-        return node;
-      }
-
-      if (value > node.data) {
-        node.right = removeNode(node.right, value);
-        return node;
-      }
-
-      if (!node.left && !node.right) {
-        return null;
-      }
-
-      if (!node.left) {
-        return node.right;
-      }
-
-      if (!node.right) {
-        return node.left;
-      }
-
-      let minFromRight = node.right;
-      while (minFromRight.left) {
-        minFromRight = minFromRight.left;
-      }
-
-      node.data = minFromRight.data;
-      node.right = removeNode(node.right, minFromRight.data);
-
+    if (data < node.data) {
+      node.left = this._removeNode(node.left, data);
       return node;
     }
+
+    if (data > node.data) {
+      node.right = this._removeNode(node.right, data);
+      return node;
+    }
+
+    if (!node.left && !node.right) {
+      return null;
+    }
+
+    if (!node.left) {
+      return node.right;
+    }
+
+    if (!node.right) {
+      return node.left;
+    }
+
+    let minRight = node.right;
+    while (minRight.left) {
+      minRight = minRight.left;
+    }
+
+    node.data = minRight.data;
+    node.right = this._removeNode(node.right, minRight.data);
+    return node;
   }
 
   min() {
@@ -96,12 +103,12 @@ class BinarySearchTree {
       return null;
     }
 
-    let node = this.rootNode;
-    while (node.left) {
-      node = node.left;
+    let current = this.rootNode;
+    while (current.left) {
+      current = current.left;
     }
 
-    return node.data;
+    return current.data;
   }
 
   max() {
@@ -109,15 +116,11 @@ class BinarySearchTree {
       return null;
     }
 
-    let node = this.rootNode;
-    while (node.right) {
-      node = node.right;
+    let current = this.rootNode;
+    while (current.right) {
+      current = current.right;
     }
 
-    return node.data;
+    return current.data;
   }
 }
-
-module.exports = {
-  BinarySearchTree
-};
